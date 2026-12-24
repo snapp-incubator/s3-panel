@@ -16,3 +16,6 @@ minimumReleaseAgeExclude:
   - recharts@3.10.0
   - '@hookform/resolvers@7.0.2'
   - lucide-react@1.67.0
+# vite takes esbuild 0.27 or 0.28 as a peer; 0.28.1 fixes an advisory.
+overrides:
+  esbuild: ^0.28.1

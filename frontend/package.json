@@ -17,7 +17,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.25",
+    "@hookform/resolvers": "^7.0.26",
     "@radix-ui/react-accordion": "^1.3.6",
     "@radix-ui/react-checkbox": "^1.4.6",
     "@radix-ui/react-dialog": "^1.3.6",
@@ -36,9 +36,9 @@
     "@sentry/react": "^11.29.0",
     "@sentry/vite-plugin": "^11.29.0",
     "@tanstack/react-query": "^5.108.9",
-    "@tanstack/react-router": "^1.171.0",
-    "@tanstack/react-table": "^9.3.6",
-    "@tanstack/router-devtools": "^1.167.5",
+    "@tanstack/react-router": "^1.172.0",
+    "@tanstack/react-table": "^9.3.7",
+    "@tanstack/router-devtools": "^1.167.6",
     "add": "^2.0.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -47,7 +47,7 @@
     "framer-motion": "^15.0.3",
     "i18next": "^27.2.16",
     "jalaliday": "^3.1.1",
-    "lucide-react": "^1.95.0",
+    "lucide-react": "^1.96.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -61,7 +61,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
