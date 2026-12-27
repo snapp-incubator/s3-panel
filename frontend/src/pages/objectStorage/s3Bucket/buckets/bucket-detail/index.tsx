@@ -3,11 +3,11 @@ import { useParams, useSearch } from '@tanstack/react-router'
 import { useEffectOnce } from 'react-use'
 
 import { fetchIAMBucketDetail } from '@/api/panel'
+import AccessButton from '@/components/access-button'
 import { AlertMessage } from '@/components/alert-message'
 import PermissionBadges from '@/components/bucket-card/permission-badges'
 import RegionBadge from '@/components/bucket-card/region-badge'
 import ErrorState from '@/components/error-state'
-import ManageAccessLink from '@/components/manage-access-link'
 import { useTitle } from '@/components/providers/titleProvider'
 import { Card, CardContent, CardTitle } from '@/components/shadcn/card'
 import { Skeleton } from '@/components/shadcn/skeleton'
@@ -62,7 +62,6 @@ export default function BucketDetail() {
 
   const {
     data: detail,
-    isFetching,
     error,
     refetch
   } = useQuery({
@@ -80,7 +79,8 @@ export default function BucketDetail() {
     )
   }
 
-  if (isFetching || !detail) {
+  // Not while it reloads: the access window is open from a button on this page.
+  if (!detail) {
     return (
       <div className="flex flex-col gap-4">
         <h1 className="sr-only">{bucketName}</h1>
@@ -100,7 +100,10 @@ export default function BucketDetail() {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-3xl">{detail.display_name}</h1>
-          <ManageAccessLink resourceId={detail.resource_id} />
+          <AccessButton
+            resourceId={detail.resource_id}
+            permissions={detail.permissions}
+          />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <RegionBadge region={detail.region} />

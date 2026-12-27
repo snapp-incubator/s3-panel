@@ -427,6 +427,17 @@ func TestPagesEmbedTheConsoleHeader(t *testing.T) {
 	if strings.Index(body, "header.js") > strings.Index(body, "</head>") {
 		t.Errorf("header bundle is outside <head>")
 	}
+	if strings.Contains(body, "data-panel-access") {
+		t.Errorf("the access window is loaded without being configured:\n%s", body)
+	}
+
+	// The console's access window is a second script, and only when it is asked for.
+	s.Config.Panel.AccessScript = ` /panel/access/v1/access.js?"><b> `
+	rec = serve(e, httptest.NewRequest(http.MethodGet, "/object-storage/s3-bucket", nil))
+	body, nonce = rec.Body.String(), policyNonce(rec.Header())
+	if !strings.Contains(body, `<script src="/panel/access/v1/access.js?&#34;&gt;&lt;b&gt;" nonce="`+nonce+`" data-panel-access defer></script></head>`) {
+		t.Errorf("access window missing, unescaped or without the response nonce:\n%s", body)
+	}
 
 	// Off: the page is untouched.
 	s.view = nil

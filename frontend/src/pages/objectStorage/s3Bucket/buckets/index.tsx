@@ -104,7 +104,8 @@ export default function Buckets() {
 
   const {
     data: iamBuckets,
-    isFetching: iamFetching,
+    isPending: iamPending,
+    isPlaceholderData: iamIsPrevious,
     error: iamError,
     refetch: iamRefetch
   } = useQuery({
@@ -120,6 +121,11 @@ export default function Buckets() {
     setTitle('SnappCloud - s3 Buckets')
   })
   useDocumentTitle(t('buckets'))
+
+  // Nothing to show yet, or still another page's list. A reload of the list on
+  // screen is neither: taking the cards away for it would close the access
+  // window that is open from one of them.
+  const iamLoading = iamPending || iamIsPrevious
 
   // A list that failed to load is not an empty list: it says why instead, and
   // offers nothing that needs the list to have worked.
@@ -242,7 +248,7 @@ export default function Buckets() {
       ) : (
         <>
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-            {(isIAMMode ? iamFetching : isFetching) ? (
+            {(isIAMMode ? iamLoading : isFetching) ? (
               <BucketCardSkeleton count={6} />
             ) : (
               returnBuckets()

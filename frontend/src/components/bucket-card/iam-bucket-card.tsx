@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Database } from 'lucide-react'
 
-import ManageAccessLink from '@/components/manage-access-link'
+import AccessButton from '@/components/access-button'
 import { Button } from '@/components/shadcn/button'
 import { t } from '@/i18n'
 import type { IIAMBucket } from '@/types/s3/panel.types'
@@ -62,9 +62,10 @@ const IAMBucketCard = (bucket: IIAMBucket) => {
           </div>
         </div>
 
-        {/* Who has access is managed in IAM, on the bucket's own page. */}
-        <ManageAccessLink
+        {/* Who has access to this bucket, which IAM keeps. */}
+        <AccessButton
           resourceId={bucket.resource_id}
+          permissions={bucket.permissions}
           className="h-7 px-2 text-xs"
           data-test="bucket-manage-access-link"
         />

@@ -168,6 +168,7 @@ secret_key = ""
 # # api_key: the app credential (app_…). A secret: set s3panel_panel__api_key.
 # description = "Buckets, objects and share links"
 # header_script = "/panel/header/v1/header.js"
+# access_script = "/panel/access/v1/access.js" # default: none. Share a bucket here, not through a link to the console
 # home_url = "/"
 # signout_url = "/signout"
 # register_interval = "6h"

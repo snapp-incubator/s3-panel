@@ -364,7 +364,8 @@ const headerEventsScript = `(function(){var s=window.__panelHeader={state:"pendi
 var bodyOpenTag = regexp.MustCompile(`(?i)<body[^>]*>`)
 
 // withPanelHeader embeds the console's header in index.html:
-// the header bundle in <head>, and its element first in <body>. Both carry the
+// the header bundle in <head>, and its element first in <body>. The console's
+// access window goes beside the bundle when it is configured. All carry the
 // response's nonce placeholder, which serveIndex fills in like the build's own.
 // A page without the tags it needs is returned unchanged.
 func (s *Server) withPanelHeader(index []byte) []byte {
@@ -377,6 +378,9 @@ func (s *Server) withPanelHeader(index []byte) []byte {
 	nonce := cspNoncePlaceholder
 	scripts := `<script nonce="` + nonce + `">` + headerEventsScript + `</script>` +
 		`<script src="` + html.EscapeString(p.HeaderScript) + `" nonce="` + nonce + `" data-panel-header defer></script>`
+	if p.AccessScript != "" {
+		scripts += `<script src="` + html.EscapeString(p.AccessScript) + `" nonce="` + nonce + `" data-panel-access defer></script>`
+	}
 	element := `<snappcloud-header app="` + html.EscapeString(p.AppKey) + `"></snappcloud-header>`
 
 	out := make([]byte, 0, len(index)+len(scripts)+len(element))

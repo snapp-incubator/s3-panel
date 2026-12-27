@@ -250,6 +250,11 @@ type PanelConfig struct {
 	// HeaderScript is the console header bundle. Defaults to
 	// "/panel/header/v1/header.js".
 	HeaderScript string `json:"header_script" koanf:"header_script"`
+	// AccessScript is the console's access window, which lets somebody share a
+	// bucket, or see why they can use it, without leaving the panel, e.g.
+	// "/panel/access/v1/access.js". Empty (the default) loads nothing, and the
+	// panel links to the bucket's page in the console instead.
+	AccessScript string `json:"access_script" koanf:"access_script"`
 	// HomeURL and SignOutURL are the console's home and sign-out pages, linked
 	// from the "No access" page and the fallback bar. Default "/" and
 	// "/signout".
@@ -297,6 +302,7 @@ func (p PanelConfig) WithDefaults() PanelConfig {
 	p.AppKey = or(p.AppKey, DefaultPanelAppKey)
 	p.Description = or(p.Description, DefaultPanelDescription)
 	p.HeaderScript = or(p.HeaderScript, DefaultPanelHeaderScript)
+	p.AccessScript = or(p.AccessScript, "")
 	p.HomeURL = or(p.HomeURL, DefaultPanelHomeURL)
 	p.SignOutURL = or(p.SignOutURL, DefaultPanelSignOutURL)
 	if p.RegisterInterval <= 0 {
