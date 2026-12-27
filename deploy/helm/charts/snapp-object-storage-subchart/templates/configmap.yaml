@@ -81,7 +81,7 @@ data:
 
     [panel]
     enabled = true
-{{- range $key := list "app_key" "api_url" "description" "header_script" "home_url" "signout_url" "register_interval" }}
+{{- range $key := list "app_key" "api_url" "description" "header_script" "access_script" "home_url" "signout_url" "register_interval" }}
 {{- with (get $panel $key) }}
     {{ $key }} = {{ . | quote }}
 {{- end }}

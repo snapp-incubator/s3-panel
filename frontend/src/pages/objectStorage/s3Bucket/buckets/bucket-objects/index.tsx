@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { fetchObjects, OBJECTS_PAGE_SIZE } from '@/api/s3'
 import { bucketObjectKeys } from '@/api/s3Keys'
+import AccessButton from '@/components/access-button'
 import RegionBadge from '@/components/bucket-card/region-badge'
 import CustomPagination from '@/components/custom-pagination'
-import ManageAccessLink from '@/components/manage-access-link'
 import ObjectTable from '@/components/object-table'
 import { useTitle } from '@/components/providers/titleProvider'
 import ReadOnlyBanner from '@/components/read-only-banner'
@@ -172,9 +172,10 @@ export default function BucketObjects() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl">{displayName}</h1>
         <RegionBadge region={region} />
-        {/* Back to IAM, where who has access to this bucket is managed. */}
-        <ManageAccessLink
+        {/* Who has access to this bucket, which IAM keeps. */}
+        <AccessButton
           resourceId={access.bucket?.resource_id}
+          permissions={access.bucket?.permissions}
           className="ml-auto"
         />
       </div>
