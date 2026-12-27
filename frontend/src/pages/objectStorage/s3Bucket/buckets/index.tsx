@@ -139,6 +139,17 @@ export default function Buckets() {
   const regions = iamBuckets?.regions ?? []
   const showRegionFilter = isIAMMode && (regions.length > 1 || !!region)
 
+  // Nothing found is not the same as nothing there: only an unfiltered list that
+  // comes back empty may say that the caller has no buckets.
+  const isFiltered = !!search || (isIAMMode && !!region)
+
+  const emptyList = (message: string) => (
+    <AlertMessage
+      title={t(isFiltered ? 'no_matching_buckets' : 'empty_buckets')}
+      message={isFiltered ? t('no_matching_buckets_hint') : message}
+    />
+  )
+
   const returnBuckets = () => {
     if (isIAMMode) {
       if (iamBuckets?.items?.length) {
@@ -150,26 +161,16 @@ export default function Buckets() {
         ))
       }
 
-      return (
-        <AlertMessage
-          title={t('empty_buckets')}
-          message={t('no_accessible_buckets')}
-        />
-      )
+      return emptyList(t('no_accessible_buckets'))
     }
 
-    if (buckets?.items) {
+    if (buckets?.items?.length) {
       return buckets.items.map(bucket => (
         <BucketCard {...bucket} key={bucket.bucket} />
       ))
     }
 
-    return (
-      <AlertMessage
-        title={t('empty_buckets')}
-        message={t('create_first_bucket')}
-      />
-    )
+    return emptyList(t('create_first_bucket'))
   }
 
   return (
