@@ -22,7 +22,7 @@ interface AccessButtonProps {
 const ACCESS_QUERIES = ['iam-buckets', 'iam-bucket-access', 'bucket-detail']
 
 /**
- * "Share" for somebody who owns the bucket and "Your access" for anybody else:
+ * "Grant access" for somebody who owns the bucket and "Your access" for anybody else:
  * opens the console's access window under the button.
  *
  * Where the window is not there it is the link to the bucket's page in the IAM
@@ -95,13 +95,13 @@ export default function AccessButton({
       variant="ghost"
       size="sm"
       className={cn('shrink-0 gap-1 text-muted-foreground', className)}
-      title={t(isOwner ? 'share_bucket_hint' : 'your_access_hint')}
+      title={t(isOwner ? 'grant_access_hint' : 'your_access_hint')}
       aria-haspopup="dialog"
       onClick={event => open(event.currentTarget)}
       data-test={dataTest ?? 'access-button'}
     >
       <Icon aria-hidden="true" className="size-3.5" />
-      {t(isOwner ? 'share_bucket' : 'your_access')}
+      {t(isOwner ? 'grant_access' : 'your_access')}
     </Button>
   )
 }

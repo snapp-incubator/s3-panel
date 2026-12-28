@@ -94,7 +94,7 @@ snapp-object-store:
       description: ""
       # Defaults: /panel/header/v1/header.js, "/" and "/signout".
       header_script: ""
-      # The console's access window, e.g. /panel/access/v1/access.js: a Share
+      # The console's access window, e.g. /panel/access/v1/access.js: a Grant access
       # button on each bucket instead of a link to its page in the console.
       # Empty keeps the link.
       access_script: ""
