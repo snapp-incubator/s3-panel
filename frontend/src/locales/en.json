@@ -38,6 +38,8 @@
   "s3_bucket": "S3 Bucket",
   "buckets": "Buckets",
   "empty_buckets": "There is no bucket to show",
+  "no_matching_buckets": "No bucket matches",
+  "no_matching_buckets_hint": "None of the buckets you can use match. Try another search or region.",
   "create_first_bucket": "Create your first bucket to get started",
   "share_address_title": "Object Share",
   "share_object_subtitle": "By creating a sharing link, you can make your private file available to others for viewing with a specific validity period.",
