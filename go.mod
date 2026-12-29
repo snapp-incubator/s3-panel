@@ -21,7 +21,7 @@ require (
 	github.com/swaggo/echo-swagger v1.5.2
 	github.com/swaggo/swag v1.16.6
 	github.com/tidwall/pretty v1.4.0
-	github.com/urfave/cli/v3 v3.16.2
+	github.com/urfave/cli/v3 v3.16.3
 	go.uber.org/automaxprocs v1.6.0
 	go.uber.org/zap v1.28.0
 	golang.org/x/oauth2 v0.38.0

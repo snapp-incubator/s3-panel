@@ -137,8 +137,8 @@ github.com/swaggo/swag/v2 v2.0.0-rc6 h1:uJSxDuXJULAcGGSPItu0xQwUW9biCCOW6C90a+OL
 github.com/swaggo/swag/v2 v2.0.0-rc6/go.mod h1:kCL8Fu4Zl8d5tB2Bgj96b8wRowwrwk175bZHXfuGVFI=
 github.com/tidwall/pretty v1.4.0 h1:fUmgMQ1OUoqKok56JiOeWX4FHsjzTjksj7Dqbq6F6Vg=
 github.com/tidwall/pretty v1.4.0/go.mod h1:Qu+O3Hs0GXWhAXoTaso/gI+GMI/sEOJHXRF09TsOkoI=
-github.com/urfave/cli/v3 v3.16.2 h1:6jl8Dq8xa05mkEDehkV/PKqWxnI4Gks1kveHVu/7b5E=
-github.com/urfave/cli/v3 v3.16.2/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
+github.com/urfave/cli/v3 v3.16.3 h1:vuiP53GHd6MihhpRNKZfCIE11Z0E14pfzMuxJorKrKc=
+github.com/urfave/cli/v3 v3.16.3/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
 github.com/valyala/bytebufferpool v1.0.0 h1:GqA5TC/0021Y/b9FG4Oi9Mr3q7XYx6KllzawFIhcdPw=
 github.com/valyala/bytebufferpool v1.0.0/go.mod h1:6bBcMArwyJ5K/AmCkWv1jt77kVWyCJ6HpOuEn7z0Csc=
 github.com/valyala/fasttemplate v1.2.2 h1:lxLXG0uE3Qnshl9QyaK6XJxMXlQZELvChBOCmQD0Loo=
