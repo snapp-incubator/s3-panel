@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"time"
 )
@@ -76,6 +77,19 @@ type ServerConfig struct {
 	// must not strip it. The frontend must be built with the same
 	// VITE_BASE_PATH. Empty (the default) serves the panel at the host's root.
 	BasePath string `json:"base_path" koanf:"base_path"`
+	// MetricsPort serves Prometheus metrics at /metrics on a listener of its
+	// own. They need no sign-in there, so do not route the port to the outside.
+	// Empty (the default) or "0" serves none.
+	MetricsPort string `json:"metrics_port" koanf:"metrics_port"`
+}
+
+// MetricsAddress is where to serve the metrics, "" for nowhere.
+func (s ServerConfig) MetricsAddress() string {
+	port := strings.TrimSpace(s.MetricsPort)
+	if port == "" || port == "0" {
+		return ""
+	}
+	return net.JoinHostPort(s.Address, port)
 }
 
 // IsIAMMode reports whether the panel authenticates users with OIDC rather than

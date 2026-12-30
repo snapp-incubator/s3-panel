@@ -20,6 +20,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/snapp-incubator/S3-Panel/internal/metrics"
 )
 
 // Client is a bearer-authenticated client for the control endpoint.
@@ -94,7 +96,7 @@ func New(baseURL, stsURL string, timeout time.Duration) (*Client, error) {
 		stsURL = deriveSTSURL(baseURL)
 	}
 
-	return &Client{baseURL: baseURL, stsURL: stsURL, apiURL: deriveAPIURL(baseURL), http: &http.Client{Timeout: timeout}}, nil
+	return &Client{baseURL: baseURL, stsURL: stsURL, apiURL: deriveAPIURL(baseURL), http: &http.Client{Timeout: timeout, Transport: metrics.Transport("iam", nil)}}, nil
 }
 
 // deriveSTSURL swaps the last path segment for "sts", which is the layout the
