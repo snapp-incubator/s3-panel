@@ -48,6 +48,10 @@ serve_frontend = true
 # access. Leave unset to hide the link.
 # iam_console_url = "https://iam.example.com"
 
+# Prometheus metrics at /metrics on a port of their own. They need no sign-in, so
+# do not route this port to the outside. Unset serves none.
+# metrics_port = "9090"
+
 # The region this instance serves directly. In s3 mode, requests whose "region"
 # header names another region are reverse-proxied to that region's backend. In
 # iam mode nothing is proxied: one instance serves buckets in every region, and

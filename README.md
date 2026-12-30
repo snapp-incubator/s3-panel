@@ -93,6 +93,15 @@ helm install s3-panel oci://ghcr.io/snapp-incubator/charts/s3-panel \
   --version <version> -n snappcloud-unified-panel -f my-values.yaml
 ```
 
+### Metrics
+
+With `server.metrics_port` set (`metrics.enabled` in the chart) the panel serves
+Prometheus metrics at `/metrics` on that port: requests by route, calls to the
+control endpoint and the gateway, and whether readiness finds them up. The port
+needs no sign-in, so keep it inside the cluster. The chart can also render a
+ServiceMonitor and alerts (`metrics.serviceMonitor`, `metrics.prometheusRule`).
+What each alert means: [docs/alerts.md](docs/alerts.md).
+
 ## CI
 
 GitHub Actions (`.github/workflows`):

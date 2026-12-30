@@ -55,3 +55,24 @@ httpproxy:
     enabled: false
     # Defaults to "<chart name>-include".
     name: ""
+
+# Prometheus metrics: requests by route, calls to IAM and the storage gateway,
+# and whether readyz finds them up. Served at /metrics on a port of their own,
+# which no HTTPProxy of this chart routes to, because they need no sign-in.
+metrics:
+  enabled: false
+  port: 9090
+  # The two below need the Prometheus Operator's CRDs.
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    labels: {}
+  prometheusRule:
+    enabled: false
+    labels: {}
+    # Extra labels on every alert, for routing.
+    alertLabels: {}
+    # The page the alerts' runbook_url points at, one section per alert, e.g.
+    # docs/alerts.md of this repository. Empty leaves runbook_url out.
+    runbookURL: ""

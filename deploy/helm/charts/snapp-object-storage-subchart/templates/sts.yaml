@@ -59,6 +59,11 @@ spec:
         - containerPort: {{ .Values.config.port }}
           protocol: TCP
           name: backend
+        {{- if .Values.metrics.enabled }}
+        - containerPort: {{ .Values.metrics.port }}
+          protocol: TCP
+          name: metrics
+        {{- end }}
         resources:
 {{ toYaml .Values.resources | indent 12 }}
         volumeMounts:

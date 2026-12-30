@@ -4,12 +4,21 @@ kind: Service
 metadata:
   name: {{ include "snappobjectstore.name" . }}-service
   namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "snappobjectstore.name" . }}-backend
 spec:
   type: ClusterIP
   ports:
     - port: {{ .Values.config.port }}
       targetPort: {{ .Values.config.port }}
       protocol: TCP
+      {{- if .Values.metrics.enabled }}
+      name: http
+    - port: {{ .Values.metrics.port }}
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+      {{- end }}
   selector:
     app: {{ include "snappobjectstore.name" . }}-backend
 {{- end }}

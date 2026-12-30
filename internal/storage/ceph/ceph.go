@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
+	"github.com/snapp-incubator/S3-Panel/internal/metrics"
 	"github.com/snapp-incubator/S3-Panel/internal/storage"
 )
 
@@ -46,6 +47,7 @@ func (c CephObjectStorage) NewClient(endpoint, accessKey, secretKey, sessionToke
 		o.UsePathStyle = true
 		o.RequestChecksumCalculation = aws.RequestChecksumCalculationWhenRequired
 		o.ResponseChecksumValidation = aws.ResponseChecksumValidationWhenRequired
+		o.HTTPClient = metrics.Doer("gateway", o.HTTPClient)
 	}), nil
 }
 

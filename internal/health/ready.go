@@ -62,6 +62,8 @@ type Readiness struct {
 	// OnFailure, when set, learns why a check failed — for the logs, since the
 	// body never says.
 	OnFailure func(name string, err error)
+	// OnResult, when set, learns how every check went, for the metrics.
+	OnResult func(name string, up bool)
 
 	mu     sync.Mutex
 	cached Report
@@ -131,6 +133,9 @@ func (r *Readiness) probe(ctx context.Context) Report {
 				if r.OnFailure != nil {
 					r.OnFailure(check.Name, err)
 				}
+			}
+			if r.OnResult != nil {
+				r.OnResult(check.Name, status == StatusOK)
 			}
 			results[i] = CheckResult{Name: check.Name, Status: status}
 		})

@@ -17,6 +17,7 @@ import (
 	"github.com/ceph/go-ceph/rgw/admin"
 
 	"github.com/snapp-incubator/S3-Panel/internal/messages"
+	"github.com/snapp-incubator/S3-Panel/internal/metrics"
 	"github.com/snapp-incubator/S3-Panel/internal/storage"
 )
 
@@ -103,7 +104,8 @@ func translateError(err error) storage.HTTPErrorWithCode {
 
 func NewRadosClient(endpoint, adminAccessKey, adminSecretKey string) (*admin.API, error) {
 	customHTTPClient := &http.Client{
-		Timeout: 60 * time.Second,
+		Timeout:   60 * time.Second,
+		Transport: metrics.Transport("gateway", nil),
 	}
 	return admin.New(endpoint, adminAccessKey, adminSecretKey, admin.HTTPClient(customHTTPClient))
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -21,6 +22,7 @@ import (
 	"github.com/snapp-incubator/S3-Panel/internal/config"
 	"github.com/snapp-incubator/S3-Panel/internal/control"
 	"github.com/snapp-incubator/S3-Panel/internal/health"
+	"github.com/snapp-incubator/S3-Panel/internal/metrics"
 	"github.com/snapp-incubator/S3-Panel/internal/storage"
 	"github.com/snapp-incubator/S3-Panel/internal/storage/ceph"
 )
@@ -44,6 +46,9 @@ type Server struct {
 
 	// readiness answers readyz from this mode's dependencies.
 	readiness *health.Readiness
+
+	// metrics is the /metrics listener; nil when server.metrics_port is unset.
+	metrics *http.Server
 
 	// view decides who may use the panel when it is part of a unified console
 	// (panel.enabled); nil otherwise.
@@ -265,7 +270,9 @@ func (s *Server) initializeCache() error {
 func (s *Server) registerRouter() {
 	newRouter := echo.New()
 	newRouter.Validator = &CustomValidator{validator: NewRawValidator()}
-	// First, so every answer carries them, errors and the SPA included.
+	// Outermost, so it counts what every other middleware answers.
+	newRouter.Use(metrics.Middleware())
+	// Next, so every answer carries them, errors and the SPA included.
 	newRouter.Use(securityHeaders())
 	// Before anything that can change state, the login endpoints included.
 	newRouter.Use(s.refuseCrossOrigin())
@@ -366,6 +373,7 @@ func (s *Server) registerReadiness() {
 		add("gateway", true, health.ReachableProbe(gateway))
 	}
 	s.readiness = health.NewReadiness(checks, health.DefaultReadyTTL, 0)
+	s.readiness.OnResult = metrics.SetDependencyUp
 	s.readiness.OnFailure = func(name string, err error) {
 		if s.logger != nil {
 			s.logger.Warn("readiness check failed", zap.String("check", name), zap.Error(err))
@@ -634,7 +642,31 @@ func (s *Server) Start() error {
 	return s.Router.Start(fmt.Sprintf("%s:%s", s.Config.Server.Address, s.Config.Server.Port))
 }
 
+// metricsServer serves /metrics on its own port; nil when it is off.
+func (s *Server) metricsServer() *http.Server {
+	addr := s.Config.Server.MetricsAddress()
+	if addr == "" {
+		return nil
+	}
+	exposition := metrics.Handler()
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		// readyz checks its dependencies only when asked, so a scrape asks. The
+		// report is cached: this cannot load them.
+		if s.readiness != nil {
+			s.readiness.Report(r.Context())
+		}
+		exposition.ServeHTTP(w, r)
+	})
+	return &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+}
+
 func (s *Server) ShutDown() error {
+	if s.metrics != nil {
+		if err := s.metrics.Shutdown(s.cancelCtx); err != nil {
+			s.logger.Warn("metrics listener did not stop cleanly", zap.Error(err))
+		}
+	}
 	err := s.Router.Shutdown(s.cancelCtx)
 	if err != nil {
 		return err
@@ -646,6 +678,15 @@ func StartServer(ctx context.Context, cancelFunc context.CancelFunc, cfg config.
 	server, err := NewServer(ctx, cancelFunc, cfg, logger)
 	if err != nil {
 		return err
+	}
+	if server.metrics = server.metricsServer(); server.metrics != nil {
+		go func() {
+			// Metrics are not worth the panel: without them it still serves.
+			if err := server.metrics.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				logger.Error("metrics listener failed", zap.Error(err))
+			}
+		}()
+		logger.Info("### Serving metrics ###", zap.String("address", server.metrics.Addr))
 	}
 	go func() {
 		errServerStart := server.Start()

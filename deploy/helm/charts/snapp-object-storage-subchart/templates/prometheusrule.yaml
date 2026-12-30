@@ -1,0 +1,108 @@
+{{- if and .Values.enabled .Values.metrics.prometheusRule.enabled }}
+{{- $ns := .Release.Namespace }}
+{{- $name := include "snappobjectstore.name" . }}
+{{- $sel := printf "namespace=%q,service=%q" $ns (printf "%s-service" $name) }}
+{{- $alertLabels := .Values.metrics.prometheusRule.alertLabels }}
+{{- $runbook := .Values.metrics.prometheusRule.runbookURL }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  labels:
+    app: {{ $name }}-backend
+    {{- with .Values.metrics.prometheusRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+  - name: {{ $name }}
+    rules:
+    # kube-state-metrics is the source: a panel that is down exports nothing.
+    - alert: S3PanelDown
+      expr: |
+        absent(kube_statefulset_status_replicas_ready{namespace="{{ $ns }}",statefulset="{{ $name }}"} > 0)
+        and on ()
+        (count(kube_statefulset_status_replicas_ready{namespace="{{ $ns }}"}) > 0)
+      for: 5m
+      labels:
+        severity: critical
+        namespace: {{ $ns }}
+        {{- with $alertLabels }}{{ toYaml . | nindent 8 }}{{- end }}
+      annotations:
+        summary: "The storage panel is down"
+        {{- with $runbook }}
+        runbook_url: {{ printf "%s#s3paneldown" . | quote }}
+        {{- end }}
+        message: "StatefulSet {{ $name }} has had no ready pod for 5 minutes, so nobody can open the panel. The storage itself is not affected."
+    {{- if .Values.metrics.enabled }}
+    - alert: S3PanelMetricsMissing
+      expr: |
+        absent(up{ {{- $sel }}} == 1)
+      for: 10m
+      labels:
+        severity: warning
+        namespace: {{ $ns }}
+        {{- with $alertLabels }}{{ toYaml . | nindent 8 }}{{- end }}
+      annotations:
+        summary: "Prometheus cannot read the storage panel's metrics"
+        {{- with $runbook }}
+        runbook_url: {{ printf "%s#s3panelmetricsmissing" . | quote }}
+        {{- end }}
+        message: "No scrape of {{ $name }} has worked for 10 minutes. Until one does, the alerts that read its metrics are silent."
+    - alert: S3PanelErrorRateHigh
+      expr: |
+        (
+          sum(rate(s3panel_http_requests_total{ {{- $sel }},status=~"5.."}[10m]))
+          /
+          sum(rate(s3panel_http_requests_total{ {{- $sel }}}[10m]))
+        ) > 0.05
+        and
+        sum(increase(s3panel_http_requests_total{ {{- $sel }},status=~"5.."}[10m])) >= 5
+      for: 10m
+      labels:
+        severity: warning
+        namespace: {{ $ns }}
+        {{- with $alertLabels }}{{ toYaml . | nindent 8 }}{{- end }}
+      annotations:
+        summary: "The storage panel is failing"
+        {{- with $runbook }}
+        runbook_url: {{ printf "%s#s3panelerrorratehigh" . | quote }}
+        {{- end }}
+        message: "{{`{{ $value | humanizePercentage }}`}} of requests answered 5xx for 10 minutes."
+    - alert: S3PanelDependencyFailing
+      expr: |
+        (
+          sum by (dependency) (rate(s3panel_dependency_requests_total{ {{- $sel }},result="error"}[10m]))
+          /
+          sum by (dependency) (rate(s3panel_dependency_requests_total{ {{- $sel }}}[10m]))
+        ) > 0.1
+        and
+        sum by (dependency) (increase(s3panel_dependency_requests_total{ {{- $sel }},result="error"}[10m])) >= 5
+      for: 10m
+      labels:
+        severity: warning
+        namespace: {{ $ns }}
+        {{- with $alertLabels }}{{ toYaml . | nindent 8 }}{{- end }}
+      annotations:
+        summary: "The storage panel's calls to {{`{{ $labels.dependency }}`}} are failing"
+        {{- with $runbook }}
+        runbook_url: {{ printf "%s#s3paneldependencyfailing" . | quote }}
+        {{- end }}
+        message: "{{`{{ $value | humanizePercentage }}`}} of calls to {{`{{ $labels.dependency }}`}} failed or got no answer for 10 minutes."
+    - alert: S3PanelDependencyDown
+      expr: |
+        min by (dependency) (s3panel_dependency_up{ {{- $sel }}}) == 0
+      for: 10m
+      labels:
+        severity: warning
+        namespace: {{ $ns }}
+        {{- with $alertLabels }}{{ toYaml . | nindent 8 }}{{- end }}
+      annotations:
+        summary: "The storage panel cannot reach {{`{{ $labels.dependency }}`}}"
+        {{- with $runbook }}
+        runbook_url: {{ printf "%s#s3paneldependencydown" . | quote }}
+        {{- end }}
+        message: "The panel's readiness check of {{`{{ $labels.dependency }}`}} has failed for 10 minutes. /readyz shows all of them."
+    {{- end }}
+{{- end }}
