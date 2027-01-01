@@ -19,3 +19,5 @@ minimumReleaseAgeExclude:
 # vite takes esbuild 0.27 or 0.28 as a peer; 0.28.1 fixes an advisory.
 overrides:
   esbuild: ^0.28.1
+  # @sentry/bundler-plugins takes glob 14, whose advisories are fixed in 15.0.14.
+  glob: ^15.0.14
